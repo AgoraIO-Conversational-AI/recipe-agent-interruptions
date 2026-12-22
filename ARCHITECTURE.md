@@ -25,7 +25,7 @@ Agora ConvoAI Cloud
 Mock LLM endpoint (mounted at /llm in server/, :8000, public via tunnel)
   │  returns long-monologue OpenAI SSE stream
   ▼
-Agora ConvoAI Cloud → MiniMax TTS (managed, speech_2_6_turbo) → user hears speech
+Agora ConvoAI Cloud → MiniMax TTS (managed, speech-2.6-turbo) → user hears speech
                      → RTM transcript / metrics → web UI
 ```
 
@@ -50,15 +50,15 @@ unauthenticated in this recipe; put auth / rate-limiting in front of them
 
 ## Interruption config
 
-`server/src/interruption_config.py` maps `INTERRUPTION_MODE` to the Agora
-`interruption` dict. The module has no `agora_agent` import so it is
+`server/src/interruption_config.py` maps `INTERRUPTION_MODE` to the Agora v3
+`turn_detection.interruption` dict. The module has no `agora_agent` import so it is
 unit-testable in isolation. Tests live in `server/tests/test_interruption_config.py`.
 
 | Mode | Agora config |
 | --- | --- |
-| `interruptible` (default) | `{"enable": true}` |
-| `uninterruptable` | `{"enable": false, "disabled_config": {"strategy": "append"}}` |
-| `keywords` | `{"enable": true, "mode": "keywords", "keywords_config": {"keywords": [...]}}` |
+| `interruptible` (default) | `{"mode": "start_of_speech"}` |
+| `uninterruptable` | `{"mode": "off", "when_off": "append"}` |
+| `keywords` | `{"mode": "keywords", "keywords": ["stop", "wait", "hold on"]}` |
 
 ## API (agent backend, port 8000)
 

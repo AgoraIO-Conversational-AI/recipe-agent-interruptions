@@ -9,17 +9,17 @@ recipes family, derived from the base `agent-quickstart-python` template.
 - **`server/`** — Python FastAPI agent backend (:8000). Owns Agora token
   generation and agent session lifecycle. Uses the `CustomLLM` vendor to point the
   agent's LLM stage at the mock LLM endpoint, and applies `interruption` config
-  from `INTERRUPTION_MODE`. SDK: `agora-agents>=2.3.0` (`import agora_agent`).
+  from `INTERRUPTION_MODE`. SDK: `agora-agents==3.0.0b1`, the v3 API (`import agora_agent`).
   STT: `DeepgramSTT(model="nova-3", language="en")`.
-  TTS: `MiniMaxTTS(model="speech_2_6_turbo", voice_id="English_captivating_female1")`.
+  TTS: `MiniMaxTTS(model="speech-2.6-turbo", voice_id="English_captivating_female1")`.
 - **`server/src/llm.py`** — provider-agnostic FastAPI mock LLM endpoint, mounted
   into the API server at `/llm` (so Agora cloud calls
   `<public>/llm/chat/completions`). OpenAI-compatible `POST /chat/completions`
   that always returns a long monologue so barge-in is testable. No `agora-agents`
   dependency. This is the component a developer replaces.
 - **`web/`** — Next.js 16 / React 19 / TypeScript frontend (:3000).
-- **`server/src/interruption_config.py`** — maps `INTERRUPTION_MODE` to the Agora
-  `interruption` dict. Kept import-free from `agora_agent` for unit testability.
+- **`server/src/interruption_config.py`** — maps `INTERRUPTION_MODE` to the Agora v3
+  `turn_detection.interruption` dict. Kept import-free from `agora_agent` for unit testability.
 - Auth: Token007 from `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`.
 
 ## Routing / ownership
