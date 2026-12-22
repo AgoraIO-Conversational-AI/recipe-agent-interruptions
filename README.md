@@ -13,6 +13,8 @@ This repo ships a **zero-key mock** LLM endpoint mounted at `/llm` in the same
 backend process so you can run the full pipeline immediately, then replace the mock
 with your own model. STT (Deepgram) and TTS (MiniMax) stay Agora-managed.
 
+> **Conversational AI Engine v3.** This recipe uses the v3 API through the Agora Agents Python SDK beta, `agora-agents==3.0.0b1`. pip installs a prerelease only when it is pinned exactly, as in `server/requirements.txt`. For the v2 version of this recipe, use the [`v2` branch](https://github.com/AgoraIO-Conversational-AI/recipe-agent-interruptions/tree/v2) or pass `--engine-version 2` to the Agora CLI.
+
 ## Prerequisites
 
 - [Python 3.10+](https://www.python.org/)
@@ -101,11 +103,11 @@ Backend env file: [`server/.env.example`](server/.env.example).
 
 ### INTERRUPTION_MODE values
 
-| Value | Agora interruption config | Behavior |
+| Value | Agora `turn_detection.interruption` config | Behavior |
 | --- | --- | --- |
-| `interruptible` (default) | `{"enable": true}` | Agent stops speaking when the user speaks |
-| `uninterruptable` | `{"enable": false, "disabled_config": {"strategy": "append"}}` | Agent finishes its turn; user speech is appended for next turn |
-| `keywords` | `{"enable": true, "mode": "keywords", "keywords_config": {"keywords": [...]}}` | Agent stops only when a trigger word ("stop", "wait", "hold on") is detected |
+| `interruptible` (default) | `{"mode": "start_of_speech"}` | Agent stops speaking when the user speaks |
+| `uninterruptable` | `{"mode": "off", "when_off": "append"}` | Agent finishes its turn; user speech is appended for next turn |
+| `keywords` | `{"mode": "keywords", "keywords": ["stop", "wait", "hold on"]}` | Agent stops only when a trigger word ("stop", "wait", "hold on") is detected |
 
 The mode mapping lives in `server/src/interruption_config.py`.
 
@@ -163,7 +165,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md).
 2. User clicks **Start Conversation**; Next.js posts `/api/startAgent` → backend calls Agora ConvoAI to start an agent session using `CustomLLM` (pointing at `CUSTOM_LLM_URL`) and applies the `interruption` config from `INTERRUPTION_MODE`.
 3. Agora ConvoAI Cloud joins the RTC channel, receives audio, and runs STT (Deepgram nova-3).
 4. For each LLM turn, Agora POSTs the conversation to `CUSTOM_LLM_URL/chat/completions`; the mock endpoint streams back a long monologue as an OpenAI SSE response.
-5. Agora runs TTS (MiniMax speech_2_6_turbo) and sends audio back to the browser. The `interruption` config governs whether the user's speech interrupts the agent mid-sentence.
+5. Agora runs TTS (MiniMax speech-2.6-turbo) and sends audio back to the browser. The `interruption` config governs whether the user's speech interrupts the agent mid-sentence.
 6. User clicks **Stop**; Next.js posts `/api/stopAgent` → backend ends the agent session.
 
 ### Replacing the mock
